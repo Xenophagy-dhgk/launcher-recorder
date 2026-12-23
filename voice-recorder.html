@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <!-- Halaman ini TIDAK boleh membuat koneksi keluar apa pun (connect-src ikut default-src 'none'):
-     rekaman hanya bisa dikirim ke jendela Launcher yang membukanya, lewat postMessage. -->
+     rekaman hanya bisa dikirim ke jendela Go Office yang membukanya, lewat postMessage. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Rekam Voice Note</title>
 <style>
@@ -52,7 +52,7 @@
 <script>
 (function () {
   'use strict';
-  // Halaman perekam suara untuk Launcher. Dibuka sebagai popup dari Launcher karena Apps Script (HTML Service)
+  // Halaman perekam suara untuk Go Office. Dibuka sebagai popup dari Go Office karena Apps Script (HTML Service)
   // memblokir mikrofon lewat Permissions Policy. Tidak menyimpan apa pun, tidak punya kunci/rahasia, tidak memakai jaringan.
   var BITRATE = 24000, MIN_MS = 700, MAX_BYTES = 2097152, BARS = 40, DEFAULT_MAX = 120000;
   var FORMATS = [
@@ -98,7 +98,7 @@
   function post(msg) {
     msg.nonce = nonce;
     if (!opener || opener.closed) return false;
-    try { opener.postMessage(msg, '*'); return true; } catch (e) { return false; }   // '*' karena asal jendela Launcher (googleusercontent.com) tidak tetap; penerima = jendela pembuka itu sendiri
+    try { opener.postMessage(msg, '*'); return true; } catch (e) { return false; }   // '*' karena asal jendela Go Office (googleusercontent.com) tidak tetap; penerima = jendela pembuka itu sendiri
   }
   function closeSoon() { setTimeout(function () { try { window.close(); } catch (e) {} }, 600); }
 
@@ -181,10 +181,10 @@
       if (blob.size > MAX_BYTES) { status('Rekaman melebihi batas 2 MB. Coba lagi dengan durasi lebih pendek.', true); return; }
       if (post({ type: 'vn-recorded', mime: fmt.base, dur: Math.round(dur), peaks: buildPeaks(raw), blob: blob })) {
         S.sent = true; $('rec').disabled = true; $('cancel').disabled = true;
-        status('Terkirim ke Launcher. Jendela ini akan menutup. Tekan Kirim di chat untuk mengirimnya.');
+        status('Terkirim ke Go Office. Jendela ini akan menutup. Tekan Kirim di chat untuk mengirimnya.');
         closeSoon();
       } else {
-        status('Jendela Launcher tidak ditemukan atau sudah ditutup. Buka lagi dari tombol mikrofon di chat.', true);
+        status('Jendela Go Office tidak ditemukan atau sudah ditutup. Buka lagi dari tombol mikrofon di chat.', true);
       }
     };
     try { rec.stop(); } catch (e) { rec.onstop(); }
@@ -205,10 +205,10 @@
   window.addEventListener('pagehide', release);
 
   if (!nonce || !opener) {
-    status('Halaman ini harus dibuka dari tombol mikrofon di chat Launcher.', true);
+    status('Halaman ini harus dibuka dari tombol mikrofon di chat Go Office.', true);
     $('rec').disabled = true;
   } else {
-    hint('Maks ' + fmtTime(maxMs) + '. Rekaman baru dikirim ke chat setelah Anda menekan Kirim di Launcher.');
+    hint('Maks ' + fmtTime(maxMs) + '. Rekaman baru dikirim ke chat setelah Anda menekan Kirim di Go Office.');
   }
 })();
 </script>
